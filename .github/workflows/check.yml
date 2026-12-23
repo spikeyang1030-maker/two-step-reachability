@@ -16,3 +16,14 @@ jobs:
       - run: node --check ui.js
       - run: node check.cjs
       - run: node pack.cjs
+
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: proofs
+          build-args: --wfail

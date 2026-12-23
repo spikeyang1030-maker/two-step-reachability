@@ -2,6 +2,8 @@
 
 [中文说明](README.md) · [Download the source ZIP](https://github.com/spikeyang1030-maker/two-step-reachability/archive/refs/heads/main.zip)
 
+For a classroom copy, [download the single HTML file](https://github.com/spikeyang1030-maker/two-step-reachability/releases/download/v1.0.0/two-step-reachability.html). The [Lean 4 proofs](proofs/) are optional.
+
 Extract the ZIP and open `index.html` in a browser. The interface is in Chinese. It runs entirely offline with no installation. Use the three sliders for the slope **k** and target coordinates **x**, **y**, or drag the orange point. The green diamond includes every target you can reach in exactly two steps.
 
 ## Try a prediction
@@ -24,6 +26,14 @@ After two steps, d(x, y) = u₀(1, −k) + u₁(1, k). The blue arrows show thes
 The target is reachable precisely when that maximum is at most 1. At k = 0 the diamond collapses to a horizontal segment from −2 to 2. Splitting the input evenly minimizes the peak on that segment.
 
 For normalized inputs and nonzero y, put s = |k|. The derivative of the peak has the sign of |x|s³ − |y|. When 0 < |y| < |x|, the continuous optimum is the cube root of |y/x|. Compare the ticks on both sides. For (1.9, 0.1), rounding the continuous optimum gives 0.35, but 0.40 needs less force.
+
+## Why a finer slider cannot rescue the first target
+
+Let s = |k|. Swap the two inputs for a negative slope and call the resulting second input v. The equations for the target (6/5, 2/5) imply (3s + 1)d = 5sv. With normalization and |v| ≤ 1, the left side below must be nonpositive.
+
+    4[(3s + 1)²(1 + s²) − 25s²] = (6s² − 1)² + 24s(s − 1)² + 3
+
+The right side is at least 3. This rules out every finite slope, even outside the slider range. The proof avoids division by s and includes zero.
 
 ## Reproduce or share
 

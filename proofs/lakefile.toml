@@ -1,0 +1,5 @@
+name = "two-step"
+defaultTargets = ["TwoStep"]
+
+[[lean_lib]]
+name = "TwoStep"
