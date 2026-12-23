@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>两步能走到哪里？ · 可达集实验室</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f5ef;
+      color: #142f3e;
+      font:
+        16px/1.65 system-ui,
+        'Microsoft YaHei',
+        sans-serif;
+    }
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 30px 24px 50px;
+    }
+    header,
+    .row,
+    .tools,
+    label,
+    nav,
+    .key {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #cbd5d0;
+      padding-bottom: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    header span:first-child {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    i {
+      display: inline-block;
+      width: 23px;
+      height: 23px;
+      background: #049684;
+      transform: rotate(45deg) scale(0.7);
+      box-shadow: 6px -6px #8fd4c2;
+    }
+    small,
+    .muted {
+      color: #546c75;
+      font-size: 14px;
+    }
+    h1 {
+      font-size: clamp(31px, 4vw, 46px);
+      letter-spacing: -1px;
+      margin: 18px 0 0;
+      line-height: 1.4;
+    }
+    p {
+      margin: 6px 0 15px;
+    }
+    nav {
+      justify-content: flex-start;
+      gap: 7px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #c4d1cd;
+      border-radius: 9px;
+      padding: 8px 13px;
+      background: white;
+      color: inherit;
+      font: 600 14px system-ui;
+    }
+    button:hover {
+      border-color: #168676;
+    }
+    button[aria-pressed='true'] {
+      background: #153848;
+      color: white;
+      border-color: #153848;
+    }
+    .tools {
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 18px;
+    }
+    section,
+    aside,
+    details {
+      background: white;
+      border: 1px solid #dbe2de;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 5px 14px #233d4505;
+    }
+    /* The plot must stay still when the result text wraps or the force bars hide. */
+    section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .key {
+      justify-content: flex-start;
+      gap: 16px;
+      font-size: 14px;
+    }
+    .key span:before {
+      content: '';
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: #bcebdd;
+      border: 1px solid #087f71;
+    }
+    .key span:nth-child(2):before {
+      background: #d54c25;
+      border-radius: 50%;
+      border-color: white;
+    }
+    .key span:last-child:before {
+      width: 17px;
+      height: 0;
+      border: 0;
+      border-top: 3px dashed #4164b8;
+    }
+    #comparison {
+      font-size: 14px;
+      color: #546c75;
+    }
+    #comparison:before {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      border-top: 2px dashed #687983;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    #plot {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+    }
+    svg text {
+      font: 15px system-ui;
+      fill: #536975;
+    }
+    #vectors text {
+      font-weight: 700;
+      fill: #3156a6;
+    }
+    .hint {
+      text-align: center;
+      font-size: 14px;
+      color: #546c75;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    label {
+      margin-top: 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    output,
+    .num,
+    code {
+      font:
+        600 16px/1.6 Consolas,
+        monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    output {
+      color: #007568;
+    }
+    input {
+      accent-color: #008778;
+      width: 100%;
+      margin: 0;
+      height: 26px;
+      cursor: pointer;
+    }
+    input.target {
+      accent-color: #d54c25;
+    }
+    .target + span,
+    label:not(:first-of-type) output {
+      color: #ad3714;
+    }
+    .mode {
+      margin-top: 10px;
+    }
+    .mode label {
+      margin: 0;
+      gap: 7px;
+      cursor: pointer;
+    }
+    #normalized {
+      width: 17px;
+      height: 17px;
+    }
+    .ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #546c75;
+      margin-top: -6px;
+    }
+    .result {
+      background: #e5f6f0;
+      padding: 16px 18px;
+      border-radius: 13px;
+      margin-top: 16px;
+      color: #07594f;
+    }
+    .no {
+      background: #fff1e7;
+      color: #993514;
+    }
+    .result p {
+      font-size: 14px;
+      margin: 5px 0 0;
+    }
+    .experiment {
+      border-top: 1px solid #dbe2de;
+      margin-top: auto;
+      padding-top: 14px;
+    }
+    .experiment button {
+      color: #07594f;
+      background: #f0faf7;
+      border-color: #9fcfc1;
+    }
+    .experiment p {
+      margin: 7px 0 0;
+      font-size: 14px;
+      color: #48636c;
+    }
+    #pair {
+      font-size: 17px;
+      display: block;
+      margin-top: 5px;
+    }
+    #proof {
+      overflow-wrap: anywhere;
+    }
+    .forces {
+      margin-top: 20px;
+      color: #48636c;
+      font-size: 14px;
+    }
+    .force {
+      display: grid;
+      grid-template-columns: 54px 1fr 5em;
+      align-items: center;
+      gap: 12px;
+      margin: 9px 0;
+    }
+    .force b {
+      text-align: right;
+    }
+    .rail {
+      height: 11px;
+      background: linear-gradient(90deg, #f6dfcd 16.66%, #dfeae7 16.66% 83.33%, #f6dfcd 83.33%);
+      border-radius: 3px;
+      position: relative;
+    }
+    .rail:before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: -4px;
+      height: 19px;
+      border-left: 1px solid #49677a;
+    }
+    .rail div {
+      position: absolute;
+      height: 100%;
+      border-radius: 2px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    details {
+      margin-top: 18px;
+    }
+    article {
+      max-width: 850px;
+    }
+    article p {
+      margin: 12px 0;
+    }
+    code {
+      color: #006f63;
+      background: #edf7f5;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+    footer {
+      margin-top: 16px;
+    }
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 16px 12px;
+      }
+      section,
+      aside,
+      details {
+        padding: 16px;
+      }
+      .key {
+        gap: 10px;
+        font-size: 12px;
+      }
+      svg text {
+        font-size: 19px;
+      }
+      button {
+        padding: 8px 10px;
+      }
+      header {
+        letter-spacing: 1px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span><i></i>可达集实验室</span><span class="muted">二维系统　/　两次输入</span>
+    </header>
+    <h1>两步能走到哪里？</h1>
+    <p>
+      从原点出发。每步先把位置沿横轴翻转，再沿向量
+      <b id="vector">(1, k)</b> 推动一次。每次推力可在 −1 到 1 之间任选，负值表示反向。
+    </p>
+    <div class="tools">
+      <nav id="examples" aria-label="示例">
+        <button>恰好到达</button><button>推力不足</button><button>方向重合</button
+        ><button>线上可达</button>
+      </nav>
+      <small>试一试　固定目标，把 k 慢慢调到 0。</small>
+    </div>
+    <div class="grid">
+      <section>
+        <div class="key">
+          <span>两步可达集</span><span>目标</span><span>单位推力对终点的贡献</span>
+        </div>
+        <svg
+          id="plot"
+          viewBox="0 0 600 530"
+          role="img"
+          aria-label="可达集与目标，坐标也可用滑块调节"
+        >
+          <defs>
+            <pattern
+              id="lines"
+              width="47"
+              height="47"
+              x="300"
+              y="265"
+              patternUnits="userSpaceOnUse"
+            >
+              <path d="M47 0H0V47" fill="none" stroke="#dfe8e7" stroke-width="1.4" />
+            </pattern>
+            <marker
+              id="arrow"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="5"
+              markerHeight="5"
+              orient="auto"
+            >
+              <path d="M0 0L10 5L0 10Z" fill="#4164b8" />
+            </marker>
+          </defs>
+          <rect x="6" y="8" width="588" height="514" rx="16" fill="#f8fbfa" />
+          <rect x="6" y="8" width="588" height="514" rx="16" fill="url(#lines)" />
+          <path d="M16 265H584M300 18V512" stroke="#91a9ae" stroke-width="1.5" />
+          <text x="570" y="254">x</text>
+          <text x="311" y="29">y</text>
+          <g id="outline"></g>
+          <g id="shape"></g>
+          <g id="ticks"></g>
+          <g id="vectors"></g>
+          <g id="dot">
+            <circle r="15" fill="#e45025" opacity=".16" />
+            <circle r="9" fill="#d54c25" stroke="white" stroke-width="3" />
+          </g>
+        </svg>
+        <div class="row"><b id="dimension"></b><span id="area"></span></div>
+        <div id="comparison" hidden></div>
+        <div class="hint">点按图中位置或拖动橙点，坐标精确到 0.1。</div>
+        <div class="experiment">
+          <button type="button" id="optimize">试试最省力的斜率</button>
+          <p id="optimum" aria-live="polite"></p>
+        </div>
+      </section>
+      <aside>
+        <div class="row">
+          <h2>调整输入与目标</h2>
+          <button id="reset">重置</button>
+        </div>
+        <label for="k">输入斜率 k <output id="kv"></output></label>
+        <input type="range" id="k" min="-1" max="1" step="0.05" value="0.5" />
+        <div class="ends"><span>−1</span><span>0</span><span>1</span></div>
+        <div class="row mode">
+          <label
+            ><input type="checkbox" id="normalized" autocomplete="off" />输入向量归一化</label
+          >
+          <small id="length"></small>
+        </div>
+        <label for="x">目标横坐标 x <output id="xv"></output></label>
+        <input class="target" type="range" id="x" min="-2.5" max="2.5" step="0.1" value="1.2" />
+        <label for="y">目标纵坐标 y <output id="yv"></output></label>
+        <input class="target" type="range" id="y" min="-2.5" max="2.5" step="0.1" value="0.4" />
+        <div class="result" id="answer" aria-live="polite">
+          <h2 id="status"></h2>
+          <p id="test"></p>
+          <b class="num" id="pair"></b>
+          <p id="proof"></p>
+        </div>
+        <div class="forces" id="forces">
+          <div class="row"><b>两次推力</b><small>中心为 0，浅橙区超限</small></div>
+          <div class="force">
+            u₀
+            <div class="rail"><div></div></div>
+            <b></b>
+          </div>
+          <div class="force">
+            u₁
+            <div class="rail"><div></div></div>
+            <b></b>
+          </div>
+          <small>向左为负，向右为正。条形仅显示到 ±1.5。</small>
+        </div>
+      </aside>
+    </div>
+    <details open>
+      <summary>为什么两支箭头能决定整个区域？</summary>
+      <article>
+        <p>
+          默认输入向量 (1, k) 的长度随斜率变化。勾选归一化，向量长度就固定为 1。用
+          <code>d</code> 表示除数，默认取 1，归一化时取 √(1+k²)。
+        </p>
+        <p>
+          第一步到达 (u₀, k
+          u₀)/d。第二次翻转使第一步留下的纵坐标变号，再加上第二次推动，终点满足
+        </p>
+        <p><code>d(x, y) = u₀(1, −k) + u₁(1, k)</code>。</p>
+        <p>
+          两支蓝箭头分别表示 u₀、u₁ 取 1
+          时各自对终点的贡献。将它们伸缩、反向后相加，就得到绿色区域。两次推力都取 ±1
+          的四种组合给出顶点 (±2/d, 0)、(0, ±2k/d)。菱形面积为 <code>8|k|/d²</code>。
+        </p>
+        <p>
+          <b>k ≠ 0 时</b>，相加相减就能解出 <code>u₀ = d(x − y/k)/2</code>，<code
+            >u₁ = d(x + y/k)/2</code
+          >。两者的绝对值都不超过 1，等价于
+          <code>d(|x| + |y/k|) ≤ 2</code
+          >。两支箭头能张成平面，但给定推力上限后，只有菱形内及边界上的点能到达。
+        </p>
+        <p>
+          <b>对照实验</b>　重置后勾选归一化。方向和目标都没变，第二次推力却从 1 增至约
+          1.118，超过上限。再把 k 调到 1，两支单位箭头互相垂直，面积达到最大值
+          4。此时原菱形的面积是多少？
+        </p>
+        <p>
+          <b>k = 0 时</b>，两支箭头重合，只能到达横轴上 −2 到 2
+          之间的线段。在线段上可把推力均分为 x/2。把 k
+          从正调到对应负值，观察两支箭头和两次推力怎样交换。
+        </p>
+        <p>
+          <b>最省力是什么意思？</b
+          >　固定目标和归一化设置，比较两次推力中较大的绝对值。按钮会在滑块刻度中找出使这个值最小的斜率。正负斜率只交换推力，计算时只需比较
+          21 个非负刻度。试着把目标设为 (1.2,
+          0.4)，勾选归一化，看看面积最大和最省力是否出现在同一处。
+        </p>
+      </article>
+    </details>
+    <footer class="muted">
+      模型只讨论从原点出发的两步、连续有界输入。滑块刻度只限制选点。一般保留至多四位小数，接近上限时可显示五位，判断使用未舍入值。
+    </footer>
+  </main>
+  <script src="model.js"></script>
+  <script src="ui.js"></script>
+</html>
